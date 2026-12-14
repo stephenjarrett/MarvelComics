@@ -4,7 +4,6 @@ dotenv.config();
 const express = require('express');
 const app = express();
 const static = express.static;
-const rp = require('request-promise');
 const apiURL = 'https://gateway.marvel.com/v1/public/';
 const apiKey = process.env.API_KEY;
 const publicKey = process.env.PUBLIC_KEY;
@@ -52,7 +51,7 @@ const {
 const setupAuth = require('./auth');
 const ensureAuthenticated = require('./auth').ensureAuthenticated;
 
-const expressHbs = require('express-handlebars');
+const { engine: expressHbs } = require('express-handlebars');
 
 const bodyParser = require('body-parser');
 app.use(bodyParser.urlencoded({

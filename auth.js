@@ -115,8 +115,10 @@ const setupAuth = (app) => {
 
   app.get('/logout', function(req, res, next) {
     console.log('logging out');
-    req.logout();
-    res.redirect('/');
+    req.logout((err) => {
+      if (err) return next(err);
+      res.redirect('/');
+    });
   });
 
   // Our auth route is what Github will redirect to after the user logs in

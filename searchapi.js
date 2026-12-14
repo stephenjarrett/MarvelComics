@@ -1,5 +1,11 @@
 const md5 = require('md5');
-const rp = require('request-promise');
+
+async function fetchText(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.text();
+}
+
 const apiURL = 'https://gateway.marvel.com/v1/public/';
 const apiKey = process.env.API_KEY;
 const publicKey = process.env.PUBLIC_KEY;
@@ -16,7 +22,7 @@ function searchComicsByCharName(character) {
     let apiAuthenticationString = 'ts=' + ts + '&apikey=' + publicKey + '&hash=' + hash;
     let requestURL = apiURL + `characters?name=${charQuery}&orderBy=name&` + apiAuthenticationString
     // console.log(requestURL)
-    return rp(requestURL)
+    return fetchText(requestURL)
         .then((data) => {
             let character = JSON.parse(data);
             let charID = character.data.results[0].id;
@@ -78,7 +84,7 @@ function searchComicsByCharID(charID, comicURL) {
     // let comicURL = apiURL + `characters/${charID}/comics?offset=&orderBy=title&limit=10&`;
     let requestURL = comicURL + '&' + apiAuthenticationString
     console.log(requestURL)
-    return rp(requestURL)
+    return fetchText(requestURL)
         .then((data) => {
             //send data to db BEFORE json.parse...
             addJsonData(comicURL, data)
@@ -106,7 +112,7 @@ function searchSpecificCharacter(id) {
     let apiAuthenticationString = 'ts=' + ts + '&apikey=' + publicKey + '&hash=' + hash;
     let requestURL = apiURL + `characters/${id}?` + apiAuthenticationString;
     console.log(requestURL)
-    return rp(requestURL)
+    return fetchText(requestURL)
         .then((data) => {
             let characterDetail = JSON.parse(data);
             characterDetail = characterDetail.data.results;
@@ -126,7 +132,7 @@ function searchSpecificComic(comicID) {
     let apiAuthenticationString = 'ts=' + ts + '&apikey=' + publicKey + '&hash=' + hash;
     let requestURL = apiURL + `comics/${comicID}?` + apiAuthenticationString
     console.log(requestURL)
-    return rp(requestURL)
+    return fetchText(requestURL)
         .then((data) => {
             let comicData = JSON.parse(data);
             // console.log(comicData);
@@ -144,7 +150,7 @@ function searchAllComics(comicURL) {
     let apiAuthenticationString = 'ts=' + ts + '&apikey=' + publicKey + '&hash=' + hash;
     let requestURL = apiURL + 'comics?' + 'offset=&' + 'limit=20&' + apiAuthenticationString;
     console.log(requestURL);
-    return rp(requestURL)
+    return fetchText(requestURL)
         .then((data) => {
             //send data to db BEFORE json.parse...
             addJsonData(comicURL, data)
@@ -173,7 +179,7 @@ function searchAllComicsByOffset(comicURL, offset){
     let apiAuthenticationString = 'ts=' + ts + '&apikey=' + publicKey + '&hash=' + hash;
     let requestURL = apiURL + 'comics?' + `offset=${offset}` + '&limit=20&' + apiAuthenticationString;
     console.log(requestURL);
-    return rp(requestURL)
+    return fetchText(requestURL)
         .then((data) => {
             //send data to db BEFORE json.parse...
             addJsonData(comicURL, data)
@@ -205,7 +211,7 @@ function searchAllCharacters() {
     let apiAuthenticationString = 'ts=' + ts + '&apikey=' + publicKey + '&hash=' + hash;
     let requestURL = apiURL + 'characters?' + 'offset=&' + 'limit=20&' + apiAuthenticationString;
     console.log(requestURL);
-    return rp(requestURL)
+    return fetchText(requestURL)
         .then((data) => {
             let characters = JSON.parse(data);
             let results = characters.data;
@@ -223,7 +229,7 @@ function searchAllCharactersByOffset(offset){
     let apiAuthenticationString = 'ts=' + ts + '&apikey=' + publicKey + '&hash=' + hash;
     let requestURL = apiURL + 'characters?' + `offset=${offset}` + '&limit=20&' + apiAuthenticationString;
     console.log(requestURL);
-    return rp(requestURL)
+    return fetchText(requestURL)
           .then((data) => {
              let characters = JSON.parse(data);
              let results = characters.data;
@@ -241,7 +247,7 @@ function searchCharacterByLetter(letter) {
     let apiAuthenticationString = 'ts=' + ts + '&apikey=' + publicKey + '&hash=' + hash;
     let requestURL = apiURL + 'characters?' + `nameStartsWith=${letter}` + '&orderBy=name&' + 'limit=20&' + `offset=0&` + apiAuthenticationString;
     console.log(requestURL)
-    return rp(requestURL)
+    return fetchText(requestURL)
         .then((data) => {
             let characters = JSON.parse(data);
             let results = characters.data;
@@ -259,7 +265,7 @@ function searchCharacterByLetterAndOffset(letter, offset) {
     let apiAuthenticationString = 'ts=' + ts + '&apikey=' + publicKey + '&hash=' + hash;
     let requestURL = apiURL + 'characters?' + `nameStartsWith=${letter}` + '&orderBy=name&' + 'limit=20&' + `offset=${offset}` + '&' + apiAuthenticationString;
     console.log(requestURL)
-    return rp(requestURL)
+    return fetchText(requestURL)
         .then((data) => {
             let characters = JSON.parse(data);
             let results = characters.data;
@@ -277,7 +283,7 @@ function searchComicsByLetter(letter) {
     let apiAuthenticationString = 'ts=' + ts + '&apikey=' + publicKey + '&hash=' + hash;
     let requestURL = apiURL + 'comics?' + `titleStartsWith=${letter}` + '&orderBy=title&' + 'limit=20&' + `offset=0&` + apiAuthenticationString;
     console.log(requestURL)
-    return rp(requestURL)
+    return fetchText(requestURL)
         .then((data) => {
             let comics = JSON.parse(data);
             let results = comics.data;
@@ -296,7 +302,7 @@ function searchComicsByLetterAndOffset(letter, offset) {
     let apiAuthenticationString = 'ts=' + ts + '&apikey=' + publicKey + '&hash=' + hash;
     let requestURL = apiURL + 'comics?' + `titleStartsWith=${letter}` + '&orderBy=title&' + 'limit=20&' + `offset=${offset}&` + apiAuthenticationString;
     console.log(requestURL)
-    return rp(requestURL)
+    return fetchText(requestURL)
         .then((data) => {
             let comics = JSON.parse(data);
             let results = comics.data;
